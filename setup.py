@@ -10,12 +10,14 @@ ext_modules = [
         sources=['ext/pybraw_ext.cpp'],
         include_dirs=['vendor/linux/include'],
         libraries=['BlackmagicRawAPI'],
+        library_dirs=['BlackmagicRAW_5.1/BlackmagicRAW/BlackmagicRawAPI'],
+        runtime_library_dirs=['$ORIGIN/../BlackmagicRAW_5.1/BlackmagicRAW/BlackmagicRawAPI'],
     ),
 ]
 
 setup(
     name='pybraw',
-    version='2.1.0',
+    version='5.1.0',
     packages=find_packages('src'),
     package_dir={'': 'src'},
     include_package_data=True,

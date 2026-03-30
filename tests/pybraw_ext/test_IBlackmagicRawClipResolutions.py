@@ -22,11 +22,10 @@ def test_GetResolution(clip_resolutions, index, width, height):
     assert verify(clip_resolutions.GetResolution(index)) == (width, height)
 
 
-@pytest.mark.parametrize('width,height,flipped,scale', [
-    (4096, 2160, False, ResolutionScale.Full),
-    (4096, 2160, True, ResolutionScale.Full_Flipped),
-    (4095, 2159, False, ResolutionScale.Half),
+@pytest.mark.parametrize('width,height,scale', [
+    (4096, 2160, ResolutionScale.Full),
+    (4095, 2159, ResolutionScale.Half),
 ])
-def test_GetClosestScaleForResolution(clip_resolutions, width, height, flipped, scale):
-    actual = ResolutionScale(verify(clip_resolutions.GetClosestScaleForResolution(width, height, flipped)))
+def test_GetClosestScaleForResolution(clip_resolutions, width, height, scale):
+    actual = ResolutionScale(verify(clip_resolutions.GetClosestScaleForResolution(width, height)))
     assert actual == scale

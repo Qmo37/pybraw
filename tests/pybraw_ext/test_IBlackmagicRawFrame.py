@@ -102,3 +102,58 @@ def test_SetMetadata(frame):
     verify(frame.SetMetadata('white_balance_kelvin', _pybraw.VariantCreateU32(2800)))
     white_balance = verify(frame.GetMetadata('white_balance_kelvin'))
     assert white_balance.to_py() == 2800
+
+
+def test_determinism(codec, clip):
+    callback = CapturingCallback()
+    verify(codec.SetCallback(callback))
+    
+    def decode_frame(frame_index):
+        read_job = verify(clip.CreateJobReadFrame(frame_index))
+        verify(read_job.Submit())
+        read_job.Release()
+        verify(codec.FlushJobs())
+        
+        frame_obj = callback.frame
+        verify(frame_obj.SetResourceFormat(_pybraw.blackmagicRawResourceFormatRGBAU8))
+        process_job = verify(frame_obj.CreateJobDecodeAndProcessFrame())
+        process_job.Submit()
+        process_job.Release()
+        codec.FlushJobs()
+        
+        img = callback.processed_image.to_py()
+        del callback.processed_image
+        return img
+        
+    img1 = decode_frame(0)
+    img2 = decode_frame(0)
+    assert np.array_equal(img1, img2)
+
+
+def test_multi_format_consistency(codec, clip):
+    callback = CapturingCallback()
+    verify(codec.SetCallback(callback))
+
+    def decode_frame(frame_index, fmt):
+        read_job = verify(clip.CreateJobReadFrame(frame_index))
+        verify(read_job.Submit())
+        read_job.Release()
+        verify(codec.FlushJobs())
+        
+        frame_obj = callback.frame
+        verify(frame_obj.SetResourceFormat(fmt))
+        process_job = verify(frame_obj.CreateJobDecodeAndProcessFrame())
+        process_job.Submit()
+        process_job.Release()
+        codec.FlushJobs()
+        
+        img = callback.processed_image.to_py()
+        del callback.processed_image
+        return img
+
+    frame_u8 = decode_frame(0, _pybraw.blackmagicRawResourceFormatRGBAU8)
+    frame_u16 = decode_frame(0, _pybraw.blackmagicRawResourceFormatRGBU16)
+    
+    ratio = frame_u16[:, :, :3].astype(float) / (frame_u8[:, :, :3].astype(float) + 1e-10)
+    assert np.allclose(ratio, 257.0, atol=6.0)
+

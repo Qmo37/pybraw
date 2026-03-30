@@ -368,7 +368,7 @@ SafeArray* convert_numpy_to_safe_array(py::array array) {
     SafeArray* parray = new SafeArray();
     parray->variantType = vt;
     parray->cDims = 1;
-    parray->data = data;
+    parray->data = (uint8_t*)data;
     parray->bounds.lLbound = 0;
     parray->bounds.cElements = (uint32_t)buf.size();
     return parray;
@@ -420,6 +420,15 @@ Variant VariantCreateFloat32(float_t value) {
 }
 
 
+Variant VariantCreateFloat64(double value) {
+    Variant variant;
+    VariantInit(&variant);
+    variant.vt = blackmagicRawVariantTypeFloat64;
+    variant.dblVal = value;
+    return variant;
+}
+
+
 Variant VariantCreateString(const char* value) {
     Variant variant;
     VariantInit(&variant);
@@ -449,6 +458,7 @@ PYBIND11_MODULE(_pybraw, m) {
     m.def("VariantCreateS32", &VariantCreateS32);
     m.def("VariantCreateU32", &VariantCreateU32);
     m.def("VariantCreateFloat32", &VariantCreateFloat32);
+    m.def("VariantCreateFloat64", &VariantCreateFloat64);
     m.def("VariantCreateString", &VariantCreateString);
     m.def("VariantCreateSafeArray", &VariantCreateSafeArray);
 
@@ -504,6 +514,7 @@ PYBIND11_MODULE(_pybraw, m) {
         .value("blackmagicRawVariantTypeFloat32", blackmagicRawVariantTypeFloat32)
         .value("blackmagicRawVariantTypeString", blackmagicRawVariantTypeString)
         .value("blackmagicRawVariantTypeSafeArray", blackmagicRawVariantTypeSafeArray)
+        .value("blackmagicRawVariantTypeFloat64", blackmagicRawVariantTypeFloat64)
         .export_values()
     ;
 
@@ -527,8 +538,13 @@ PYBIND11_MODULE(_pybraw, m) {
         .value("blackmagicRawResourceFormatBGRAU16", blackmagicRawResourceFormatBGRAU16)
         .value("blackmagicRawResourceFormatRGBU16Planar", blackmagicRawResourceFormatRGBU16Planar)
         .value("blackmagicRawResourceFormatRGBF32", blackmagicRawResourceFormatRGBF32)
-        .value("blackmagicRawResourceFormatRGBF32Planar", blackmagicRawResourceFormatRGBF32Planar)
+        .value("blackmagicRawResourceFormatRGBAF32", blackmagicRawResourceFormatRGBAF32)
         .value("blackmagicRawResourceFormatBGRAF32", blackmagicRawResourceFormatBGRAF32)
+        .value("blackmagicRawResourceFormatRGBF32Planar", blackmagicRawResourceFormatRGBF32Planar)
+        .value("blackmagicRawResourceFormatRGBF16", blackmagicRawResourceFormatRGBF16)
+        .value("blackmagicRawResourceFormatRGBAF16", blackmagicRawResourceFormatRGBAF16)
+        .value("blackmagicRawResourceFormatBGRAF16", blackmagicRawResourceFormatBGRAF16)
+        .value("blackmagicRawResourceFormatRGBF16Planar", blackmagicRawResourceFormatRGBF16Planar)
         .export_values()
     ;
 
@@ -570,10 +586,6 @@ PYBIND11_MODULE(_pybraw, m) {
         .value("blackmagicRawResolutionScaleHalf", blackmagicRawResolutionScaleHalf)
         .value("blackmagicRawResolutionScaleQuarter", blackmagicRawResolutionScaleQuarter)
         .value("blackmagicRawResolutionScaleEighth", blackmagicRawResolutionScaleEighth)
-        .value("blackmagicRawResolutionScaleFullUpsideDown", blackmagicRawResolutionScaleFullUpsideDown)
-        .value("blackmagicRawResolutionScaleHalfUpsideDown", blackmagicRawResolutionScaleHalfUpsideDown)
-        .value("blackmagicRawResolutionScaleQuarterUpsideDown", blackmagicRawResolutionScaleQuarterUpsideDown)
-        .value("blackmagicRawResolutionScaleEighthUpsideDown", blackmagicRawResolutionScaleEighthUpsideDown)
         .export_values()
     ;
 
@@ -620,6 +632,59 @@ PYBIND11_MODULE(_pybraw, m) {
         .export_values()
     ;
 
+    py::enum_<_BlackmagicRawImmersiveAttribute>(m, "_BlackmagicRawImmersiveAttribute")
+        .value("blackmagicRawImmersiveAttributeOpticalLensProcessingDataFileUUID", blackmagicRawImmersiveAttributeOpticalLensProcessingDataFileUUID)
+        .value("blackmagicRawImmersiveAttributeOpticalILPDFileName", blackmagicRawImmersiveAttributeOpticalILPDFileName)
+        .value("blackmagicRawImmersiveAttributeOpticalInteraxial", blackmagicRawImmersiveAttributeOpticalInteraxial)
+        .value("blackmagicRawImmersiveAttributeOpticalProjectionKind", blackmagicRawImmersiveAttributeOpticalProjectionKind)
+        .value("blackmagicRawImmersiveAttributeOpticalCalibrationType", blackmagicRawImmersiveAttributeOpticalCalibrationType)
+        .value("blackmagicRawImmersiveAttributeOpticalProjectionData", blackmagicRawImmersiveAttributeOpticalProjectionData)
+        .export_values()
+    ;
+
+    py::enum_<_BlackmagicRawAnamorphicRatio>(m, "_BlackmagicRawAnamorphicRatio")
+        .value("blackmagicRawAnamorphicRatioFromMetadata", blackmagicRawAnamorphicRatioFromMetadata)
+        .value("blackmagicRawAnamorphicRatioDisabled", blackmagicRawAnamorphicRatioDisabled)
+        .value("blackmagicRawAnamorphicRatio133x", blackmagicRawAnamorphicRatio133x)
+        .value("blackmagicRawAnamorphicRatio15x", blackmagicRawAnamorphicRatio15x)
+        .value("blackmagicRawAnamorphicRatio16x", blackmagicRawAnamorphicRatio16x)
+        .value("blackmagicRawAnamorphicRatio166x", blackmagicRawAnamorphicRatio166x)
+        .value("blackmagicRawAnamorphicRatio18x", blackmagicRawAnamorphicRatio18x)
+        .value("blackmagicRawAnamorphicRatio2x", blackmagicRawAnamorphicRatio2x)
+        .export_values()
+    ;
+
+    py::enum_<_BlackmagicRawRotation>(m, "_BlackmagicRawRotation")
+        .value("blackmagicRawRotationFromMetadata", blackmagicRawRotationFromMetadata)
+        .value("blackmagicRawRotationDisabled", blackmagicRawRotationDisabled)
+        .value("blackmagicRawRotationClockwise90", blackmagicRawRotationClockwise90)
+        .value("blackmagicRawRotationClockwise180", blackmagicRawRotationClockwise180)
+        .value("blackmagicRawRotationClockwise270", blackmagicRawRotationClockwise270)
+        .export_values()
+    ;
+
+    py::enum_<_BlackmagicRawFlip>(m, "_BlackmagicRawFlip")
+        .value("blackmagicRawFlipFromMetadata", blackmagicRawFlipFromMetadata)
+        .value("blackmagicRawFlipDisabled", blackmagicRawFlipDisabled)
+        .value("blackmagicRawFlipHorizontal", blackmagicRawFlipHorizontal)
+        .value("blackmagicRawFlipVertical", blackmagicRawFlipVertical)
+        .value("blackmagicRawFlipBoth", blackmagicRawFlipBoth)
+        .export_values()
+    ;
+
+    py::enum_<_BlackmagicRawSizeLimit>(m, "_BlackmagicRawSizeLimit")
+        .value("blackmagicRawSizeLimitNone", blackmagicRawSizeLimitNone)
+        .value("blackmagicRawSizeLimitScale", blackmagicRawSizeLimitScale)
+        .value("blackmagicRawSizeLimitCrop", blackmagicRawSizeLimitCrop)
+        .export_values()
+    ;
+
+    py::enum_<_BlackmagicRawImmersiveVideoTrack>(m, "_BlackmagicRawImmersiveVideoTrack")
+        .value("blackmagicRawImmersiveVideoTrackLeft", blackmagicRawImmersiveVideoTrackLeft)
+        .value("blackmagicRawImmersiveVideoTrackRight", blackmagicRawImmersiveVideoTrackRight)
+        .export_values()
+    ;
+
     py::class_<SafeArrayBound>(m, "SafeArrayBound")
         .def_readwrite("lLbound", &SafeArrayBound::lLbound)
         .def_readwrite("cElements", &SafeArrayBound::cElements)
@@ -661,6 +726,8 @@ PYBIND11_MODULE(_pybraw, m) {
                     return py::cast(self.uintVal);
                 case blackmagicRawVariantTypeFloat32:
                     return py::cast(self.fltVal);
+                case blackmagicRawVariantTypeFloat64:
+                    return py::cast(self.dblVal);
                 case blackmagicRawVariantTypeString:
                     return py::cast(self.bstrVal);
                 case blackmagicRawVariantTypeSafeArray:
@@ -709,6 +776,45 @@ PYBIND11_MODULE(_pybraw, m) {
 
     py::class_<BlackmagicRawCallback,IBlackmagicRawCallback,std::unique_ptr<BlackmagicRawCallback,Releaser>>(m, "BlackmagicRawCallback")
         .def(py::init<>())
+    ;
+
+    py::class_<IBlackmagicRawClipGeometry,IUnknown,std::unique_ptr<IBlackmagicRawClipGeometry,Releaser>>(m, "IBlackmagicRawClipGeometry")
+        .def("GetAnamorphicRatio",
+            [](IBlackmagicRawClipGeometry& self) {
+                BlackmagicRawAnamorphicRatio anamorphic = blackmagicRawAnamorphicRatioFromMetadata;
+                HRESULT result = self.GetAnamorphicRatio(&anamorphic);
+                return std::make_tuple(result, anamorphic);
+            },
+            "Get the anamorphic ratio."
+        )
+        .def("SetAnamorphicRatio",
+            &IBlackmagicRawClipGeometry::SetAnamorphicRatio,
+            "anamorphic"_a
+        )
+        .def("GetRotation",
+            [](IBlackmagicRawClipGeometry& self) {
+                BlackmagicRawRotation rotation = blackmagicRawRotationFromMetadata;
+                HRESULT result = self.GetRotation(&rotation);
+                return std::make_tuple(result, rotation);
+            },
+            "Get the rotation."
+        )
+        .def("SetRotation",
+            &IBlackmagicRawClipGeometry::SetRotation,
+            "rotation"_a
+        )
+        .def("GetFlip",
+            [](IBlackmagicRawClipGeometry& self) {
+                BlackmagicRawFlip flip = blackmagicRawFlipFromMetadata;
+                HRESULT result = self.GetFlip(&flip);
+                return std::make_tuple(result, flip);
+            },
+            "Get the flip."
+        )
+        .def("SetFlip",
+            &IBlackmagicRawClipGeometry::SetFlip,
+            "flip"_a
+        )
     ;
 
     py::class_<IBlackmagicRawClipEx,IUnknown,std::unique_ptr<IBlackmagicRawClipEx,Releaser>>(m, "IBlackmagicRawClipEx")
@@ -810,6 +916,143 @@ PYBIND11_MODULE(_pybraw, m) {
         )
     ;
 
+    py::class_<IBlackmagicRawClipAccelerometerMotion,IUnknown,std::unique_ptr<IBlackmagicRawClipAccelerometerMotion,Releaser>>(m, "IBlackmagicRawClipAccelerometerMotion")
+        .def("GetSampleRate",
+            [](IBlackmagicRawClipAccelerometerMotion& self) {
+                float sampleRate = 0;
+                HRESULT result = self.GetSampleRate(&sampleRate);
+                return std::make_tuple(result, sampleRate);
+            },
+            "Get the accelerometer sample rate."
+        )
+        .def("GetSampleCount",
+            [](IBlackmagicRawClipAccelerometerMotion& self) {
+                uint32_t sampleCount = 0;
+                HRESULT result = self.GetSampleCount(&sampleCount);
+                return std::make_tuple(result, sampleCount);
+            },
+            "Get the accelerometer sample count."
+        )
+        .def("GetSampleSize",
+            [](IBlackmagicRawClipAccelerometerMotion& self) {
+                uint32_t sampleSize = 0;
+                HRESULT result = self.GetSampleSize(&sampleSize);
+                return std::make_tuple(result, sampleSize);
+            },
+            "Get the accelerometer sample size in bytes."
+        )
+        .def("GetSampleRange",
+            [](IBlackmagicRawClipAccelerometerMotion& self, uint64_t sampleStartIndex, uint32_t sampleCount) {
+                uint32_t sampleCountOut = 0;
+                uint32_t sampleSize = 0;
+                self.GetSampleSize(&sampleSize);
+                std::vector<float> samples(sampleCount * (sampleSize / sizeof(float)));
+                HRESULT result = self.GetSampleRange(sampleStartIndex, sampleCount, samples.data(), &sampleCountOut);
+                samples.resize(sampleCountOut * (sampleSize / sizeof(float)));
+                return std::make_tuple(result, py::array_t<float>(samples.size(), samples.data()), sampleCountOut);
+            },
+            "Get a range of accelerometer samples.",
+            "sampleStartIndex"_a, "sampleCount"_a
+        )
+    ;
+
+    py::class_<IBlackmagicRawClipGyroscopeMotion,IUnknown,std::unique_ptr<IBlackmagicRawClipGyroscopeMotion,Releaser>>(m, "IBlackmagicRawClipGyroscopeMotion")
+        .def("GetSampleRate",
+            [](IBlackmagicRawClipGyroscopeMotion& self) {
+                float sampleRate = 0;
+                HRESULT result = self.GetSampleRate(&sampleRate);
+                return std::make_tuple(result, sampleRate);
+            },
+            "Get the gyroscope sample rate."
+        )
+        .def("GetSampleCount",
+            [](IBlackmagicRawClipGyroscopeMotion& self) {
+                uint32_t sampleCount = 0;
+                HRESULT result = self.GetSampleCount(&sampleCount);
+                return std::make_tuple(result, sampleCount);
+            },
+            "Get the gyroscope sample count."
+        )
+        .def("GetSampleSize",
+            [](IBlackmagicRawClipGyroscopeMotion& self) {
+                uint32_t sampleSize = 0;
+                HRESULT result = self.GetSampleSize(&sampleSize);
+                return std::make_tuple(result, sampleSize);
+            },
+            "Get the gyroscope sample size in bytes."
+        )
+        .def("GetSampleRange",
+            [](IBlackmagicRawClipGyroscopeMotion& self, uint64_t sampleStartIndex, uint32_t sampleCount) {
+                uint32_t sampleCountOut = 0;
+                uint32_t sampleSize = 0;
+                self.GetSampleSize(&sampleSize);
+                std::vector<float> samples(sampleCount * (sampleSize / sizeof(float)));
+                HRESULT result = self.GetSampleRange(sampleStartIndex, sampleCount, samples.data(), &sampleCountOut);
+                samples.resize(sampleCountOut * (sampleSize / sizeof(float)));
+                return std::make_tuple(result, py::array_t<float>(samples.size(), samples.data()), sampleCountOut);
+            },
+            "Get a range of gyroscope samples.",
+            "sampleStartIndex"_a, "sampleCount"_a
+        )
+    ;
+
+    py::class_<IBlackmagicRawClipPDAFData,IUnknown,std::unique_ptr<IBlackmagicRawClipPDAFData,Releaser>>(m, "IBlackmagicRawClipPDAFData")
+        .def("GetSampleImageWidthInPixels",
+            [](IBlackmagicRawClipPDAFData& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetSampleImageWidthInPixels(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get PDAF sample image width in pixels."
+        )
+        .def("GetSampleImageHeightInPixels",
+            [](IBlackmagicRawClipPDAFData& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetSampleImageHeightInPixels(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get PDAF sample image height in pixels."
+        )
+        .def("GetSampleImageBytesPerPixel",
+            [](IBlackmagicRawClipPDAFData& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetSampleImageBytesPerPixel(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get PDAF sample image bytes per pixel."
+        )
+        .def("GetSampleSize",
+            [](IBlackmagicRawClipPDAFData& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetSampleSize(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get PDAF sample size in bytes."
+        )
+        .def("GetSampleCount",
+            [](IBlackmagicRawClipPDAFData& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetSampleCount(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get PDAF sample count."
+        )
+        .def("GetSampleImages",
+            [](IBlackmagicRawClipPDAFData& self, uint64_t sampleIndex) {
+                uint32_t sampleImageDataSize = 0;
+                self.GetSampleSize(&sampleImageDataSize);
+                std::vector<uint8_t> leftData(sampleImageDataSize);
+                std::vector<uint8_t> rightData(sampleImageDataSize);
+                HRESULT result = self.GetSampleImages(sampleIndex, leftData.data(), rightData.data(), sampleImageDataSize);
+                return std::make_tuple(result,
+                    py::array_t<uint8_t>(leftData.size(), leftData.data()),
+                    py::array_t<uint8_t>(rightData.size(), rightData.data()));
+            },
+            "Get PDAF sample images for a given sample index.",
+            "sampleIndex"_a
+        )
+    ;
+
     py::class_<IBlackmagicRawClipResolutions,IUnknown,std::unique_ptr<IBlackmagicRawClipResolutions,Releaser>>(m, "IBlackmagicRawClipResolutions")
         .def("GetResolutionCount",
             [](IBlackmagicRawClipResolutions& self) {
@@ -829,14 +1072,34 @@ PYBIND11_MODULE(_pybraw, m) {
             "Return a resolution at which the clip may be processed.",
             "resolutionIndex"_a
         )
+        .def("GetRecordedResolution",
+            [](IBlackmagicRawClipResolutions& self, uint32_t resolutionIndex) {
+                uint32_t recordedResolutionWidthPixels = 0;
+                uint32_t recordedResolutionHeightPixels = 0;
+                HRESULT result = self.GetRecordedResolution(resolutionIndex, &recordedResolutionWidthPixels, &recordedResolutionHeightPixels);
+                return std::make_tuple(result, recordedResolutionWidthPixels, recordedResolutionHeightPixels);
+            },
+            "Return the recorded resolution for the given resolution index.",
+            "resolutionIndex"_a
+        )
+        .def("GetClosestResolutionForScale",
+            [](IBlackmagicRawClipResolutions& self, BlackmagicRawResolutionScale resolutionScale) {
+                uint32_t resolutionWidthPixels = 0;
+                uint32_t resolutionHeightPixels = 0;
+                HRESULT result = self.GetClosestResolutionForScale(resolutionScale, &resolutionWidthPixels, &resolutionHeightPixels);
+                return std::make_tuple(result, resolutionWidthPixels, resolutionHeightPixels);
+            },
+            "Return the resolution closest to the given scale.",
+            "resolutionScale"_a
+        )
         .def("GetClosestScaleForResolution",
-            [](IBlackmagicRawClipResolutions& self, uint32_t resolutionWidthPixels, uint32_t resolutionHeightPixels, bool requestUpsideDown) {
+            [](IBlackmagicRawClipResolutions& self, uint32_t resolutionWidthPixels, uint32_t resolutionHeightPixels) {
                 BlackmagicRawResolutionScale resolutionScale = 0;
-                HRESULT result = self.GetClosestScaleForResolution(resolutionWidthPixels, resolutionHeightPixels, requestUpsideDown, &resolutionScale);
+                HRESULT result = self.GetClosestScaleForResolution(resolutionWidthPixels, resolutionHeightPixels, &resolutionScale);
                 return std::make_tuple(result, resolutionScale);
             },
             "Return a scale which most closely matches the given resolution.",
-            "resolutionWidthPixels"_a, "resolutionHeightPixels"_a, "requestUpsideDown"_a
+            "resolutionWidthPixels"_a, "resolutionHeightPixels"_a
         )
     ;
 
@@ -891,6 +1154,11 @@ PYBIND11_MODULE(_pybraw, m) {
             },
             "Get the size of the resource in bytes."
         )
+        .def("WriteCubeFile",
+            &IBlackmagicRawPost3DLUT::WriteCubeFile,
+            "Write the LUT to a .cube file.",
+            "fileName"_a
+        )
     ;
 
     py::class_<IBlackmagicRawClipProcessingAttributes,IUnknown,std::unique_ptr<IBlackmagicRawClipProcessingAttributes,Releaser>>(m, "IBlackmagicRawClipProcessingAttributes")
@@ -908,6 +1176,51 @@ PYBIND11_MODULE(_pybraw, m) {
             &IBlackmagicRawClipProcessingAttributes::SetClipAttribute,
             "Set the attribute.",
             "attribute"_a, "value"_a
+        )
+        .def("GetClipAttributeRange",
+            [](IBlackmagicRawClipProcessingAttributes& self, BlackmagicRawClipProcessingAttribute attribute) {
+                Variant valueMin, valueMax;
+                bool isReadOnly = false;
+                VariantInit(&valueMin);
+                VariantInit(&valueMax);
+                HRESULT result = self.GetClipAttributeRange(attribute, &valueMin, &valueMax, &isReadOnly);
+                return std::make_tuple(result, valueMin, valueMax, isReadOnly);
+            },
+            "Get the range of valid values for a clip processing attribute.",
+            "attribute"_a
+        )
+        .def("GetClipAttributeList",
+            [](IBlackmagicRawClipProcessingAttributes& self, BlackmagicRawClipProcessingAttribute attribute) {
+                std::vector<Variant> array;
+                bool isReadOnly = false;
+                uint32_t arrayElementCount = 0;
+                HRESULT result = self.GetClipAttributeList(attribute, nullptr, &arrayElementCount, &isReadOnly);
+                if(SUCCEEDED(result)) {
+                    array.resize(arrayElementCount);
+                    for(uint32_t i = 0; i < arrayElementCount; ++i) {
+                        VariantInit(&array[i]);
+                    }
+                    result = self.GetClipAttributeList(attribute, &array[0], &arrayElementCount, &isReadOnly);
+                }
+                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
+            },
+            "Get the list of valid values for a clip processing attribute.",
+            "attribute"_a
+        )
+        .def("GetISOList",
+            [](IBlackmagicRawClipProcessingAttributes& self) {
+                std::vector<uint32_t> array;
+                bool isReadOnly = false;
+                uint32_t arrayElementCount = 0;
+                HRESULT result = self.GetISOList(nullptr, &arrayElementCount, &isReadOnly);
+                if(SUCCEEDED(result)) {
+                    array.resize(arrayElementCount);
+                    std::fill(array.begin(), array.end(), 0);
+                    result = self.GetISOList(&array[0], &arrayElementCount, &isReadOnly);
+                }
+                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
+            },
+            "Get the list of valid ISO values."
         )
         .def("GetPost3DLUT",
             [](IBlackmagicRawClipProcessingAttributes& self) {
@@ -934,6 +1247,62 @@ PYBIND11_MODULE(_pybraw, m) {
             &IBlackmagicRawFrameProcessingAttributes::SetFrameAttribute,
             "Set the attribute.",
             "attribute"_a, "value"_a
+        )
+        .def("GetFrameAttributeRange",
+            [](IBlackmagicRawFrameProcessingAttributes& self, BlackmagicRawFrameProcessingAttribute attribute) {
+                Variant valueMin, valueMax;
+                bool isReadOnly = false;
+                VariantInit(&valueMin);
+                VariantInit(&valueMax);
+                HRESULT result = self.GetFrameAttributeRange(attribute, &valueMin, &valueMax, &isReadOnly);
+                return std::make_tuple(result, valueMin, valueMax, isReadOnly);
+            },
+            "Get the range of valid values for a frame processing attribute.",
+            "attribute"_a
+        )
+        .def("GetFrameAttributeList",
+            [](IBlackmagicRawFrameProcessingAttributes& self, BlackmagicRawFrameProcessingAttribute attribute) {
+                std::vector<Variant> array;
+                bool isReadOnly = false;
+                uint32_t arrayElementCount = 0;
+                HRESULT result = self.GetFrameAttributeList(attribute, nullptr, &arrayElementCount, &isReadOnly);
+                if(SUCCEEDED(result)) {
+                    array.resize(arrayElementCount);
+                    for(uint32_t i = 0; i < arrayElementCount; ++i) {
+                        VariantInit(&array[i]);
+                    }
+                    result = self.GetFrameAttributeList(attribute, &array[0], &arrayElementCount, &isReadOnly);
+                }
+                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
+            },
+            "Get the list of valid values for a frame processing attribute.",
+            "attribute"_a
+        )
+        .def("GetISOList",
+            [](IBlackmagicRawFrameProcessingAttributes& self) {
+                std::vector<uint32_t> array;
+                bool isReadOnly = false;
+                uint32_t arrayElementCount = 0;
+                HRESULT result = self.GetISOList(nullptr, &arrayElementCount, &isReadOnly);
+                if(SUCCEEDED(result)) {
+                    array.resize(arrayElementCount);
+                    std::fill(array.begin(), array.end(), 0);
+                    result = self.GetISOList(&array[0], &arrayElementCount, &isReadOnly);
+                }
+                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
+            },
+            "Get the list of valid ISO values."
+        )
+    ;
+
+    py::class_<IBlackmagicRawFrameMultiVideo,IUnknown,std::unique_ptr<IBlackmagicRawFrameMultiVideo,Releaser>>(m, "IBlackmagicRawFrameMultiVideo")
+        .def("GetVideoTrackIndex",
+            [](IBlackmagicRawFrameMultiVideo& self) {
+                uint32_t videoTrackIndex = 0;
+                HRESULT result = self.GetVideoTrackIndex(&videoTrackIndex);
+                return std::make_tuple(result, videoTrackIndex);
+            },
+            "Get the video track index for this frame."
         )
     ;
 
@@ -1011,6 +1380,14 @@ PYBIND11_MODULE(_pybraw, m) {
             },
             "Get the resource format this frame will be processed into."
         )
+        .def("GetSensorRate",
+            [](IBlackmagicRawFrame& self) {
+                float sensorRate = 0;
+                HRESULT result = self.GetSensorRate(&sensorRate);
+                return std::make_tuple(result, sensorRate);
+            },
+            "Get the sensor frame rate for this frame."
+        )
         .def("CreateJobDecodeAndProcessFrame",
             [](IBlackmagicRawFrame& self, IBlackmagicRawClipProcessingAttributes* clipProcessingAttributes, IBlackmagicRawFrameProcessingAttributes* frameProcessingAttributes) {
                 IBlackmagicRawJob* job = nullptr;
@@ -1020,6 +1397,8 @@ PYBIND11_MODULE(_pybraw, m) {
             "Create a job that will decode and process our image.",
             "clipProcessingAttributes"_a = nullptr, "frameProcessingAttributes"_a = nullptr
         )
+        DEF_QUERY_INTERFACE(IBlackmagicRawFrame, IBlackmagicRawFrameMultiVideo)
+        DEF_QUERY_INTERFACE(IBlackmagicRawFrame, IBlackmagicRawFrameProcessingAttributes)
     ;
 
     py::class_<IBlackmagicRawProcessedImage,IUnknown,std::unique_ptr<IBlackmagicRawProcessedImage,Releaser>>(m, "IBlackmagicRawProcessedImage")
@@ -1108,6 +1487,16 @@ PYBIND11_MODULE(_pybraw, m) {
                         return _resource_to_numpy<float_t>(std::vector<size_t>{3, height, width}, sizeBytes, resource, caps);
                     case blackmagicRawResourceFormatBGRAF32:
                         return _resource_to_numpy<float_t>(std::vector<size_t>{height, width, 4}, sizeBytes, resource, caps);
+                    case blackmagicRawResourceFormatRGBAF32:
+                        return _resource_to_numpy<float_t>(std::vector<size_t>{height, width, 4}, sizeBytes, resource, caps);
+                    case blackmagicRawResourceFormatRGBF16:
+                        return _resource_to_numpy<uint16_t>(std::vector<size_t>{height, width, 3}, sizeBytes, resource, caps);
+                    case blackmagicRawResourceFormatRGBAF16:
+                        return _resource_to_numpy<uint16_t>(std::vector<size_t>{height, width, 4}, sizeBytes, resource, caps);
+                    case blackmagicRawResourceFormatBGRAF16:
+                        return _resource_to_numpy<uint16_t>(std::vector<size_t>{height, width, 4}, sizeBytes, resource, caps);
+                    case blackmagicRawResourceFormatRGBF16Planar:
+                        return _resource_to_numpy<uint16_t>(std::vector<size_t>{3, height, width}, sizeBytes, resource, caps);
                 }
                 throw py::buffer_error("unsupported resource format");
             },
@@ -1172,6 +1561,13 @@ PYBIND11_MODULE(_pybraw, m) {
         )
     ;
 
+    py::class_<IBlackmagicRawReadJobHints,IUnknown,std::unique_ptr<IBlackmagicRawReadJobHints,Releaser>>(m, "IBlackmagicRawReadJobHints")
+        .def("SetReaderResolutionScale",
+            &IBlackmagicRawReadJobHints::SetReaderResolutionScale,
+            "readerResolutionScale"_a
+        )
+    ;
+
     py::class_<IBlackmagicRawJob,IUnknown,std::unique_ptr<IBlackmagicRawJob,py::nodelete>>(m, "IBlackmagicRawJob")
         .def("Submit",
             &IBlackmagicRawJob::Submit,
@@ -1218,6 +1614,127 @@ PYBIND11_MODULE(_pybraw, m) {
                 return std::make_tuple(result, object);
             },
             "Retrieve and detach the generic Python object attached to the job."
+        )
+        DEF_QUERY_INTERFACE(IBlackmagicRawJob, IBlackmagicRawReadJobHints)
+    ;
+
+    py::class_<IBlackmagicRawClipMultiVideo,IUnknown,std::unique_ptr<IBlackmagicRawClipMultiVideo,Releaser>>(m, "IBlackmagicRawClipMultiVideo")
+        .def("GetVideoTrackCount",
+            [](IBlackmagicRawClipMultiVideo& self) {
+                uint32_t videoTrackCount = 0;
+                HRESULT result = self.GetVideoTrackCount(&videoTrackCount);
+                return std::make_tuple(result, videoTrackCount);
+            },
+            "Get the number of video tracks."
+        )
+        .def("GetVideoFrameCount",
+            [](IBlackmagicRawClipMultiVideo& self, uint32_t videoTrackIndex) {
+                uint64_t videoFrameCount = 0;
+                HRESULT result = self.GetVideoFrameCount(videoTrackIndex, &videoFrameCount);
+                return std::make_tuple(result, videoFrameCount);
+            },
+            "Get the frame count for a video track.",
+            "videoTrackIndex"_a
+        )
+        .def("GetVideoTrackSource",
+            [](IBlackmagicRawClipMultiVideo& self, uint32_t videoTrackIndex) {
+                uint32_t videoSourceFourCC = 0;
+                HRESULT result = self.GetVideoTrackSource(videoTrackIndex, &videoSourceFourCC);
+                return std::make_tuple(result, videoSourceFourCC);
+            },
+            "Get the source FourCC for a video track.",
+            "videoTrackIndex"_a
+        )
+        .def("CreateJobReadFrame",
+            [](IBlackmagicRawClipMultiVideo& self, uint32_t videoTrackIndex, uint64_t frameIndex) {
+                IBlackmagicRawJob* job = nullptr;
+                HRESULT result = self.CreateJobReadFrame(videoTrackIndex, frameIndex, &job);
+                return std::make_tuple(result, job);
+            },
+            "Create a job to read a frame from a video track.",
+            "videoTrackIndex"_a, "frameIndex"_a
+        )
+        .def("GetBitStreamSizeBytes",
+            [](IBlackmagicRawClipMultiVideo& self, uint32_t videoTrackIndex, uint64_t frameIndex) {
+                uint32_t bitStreamSizeBytes = 0;
+                HRESULT result = self.GetBitStreamSizeBytes(videoTrackIndex, frameIndex, &bitStreamSizeBytes);
+                return std::make_tuple(result, bitStreamSizeBytes);
+            },
+            "Get the bitstream size for a frame in a video track.",
+            "videoTrackIndex"_a, "frameIndex"_a
+        )
+        .def("CreateJobReadFrameEx",
+            [](IBlackmagicRawClipMultiVideo& self, uint32_t videoTrackIndex, uint64_t frameIndex, Resource bitStream, uint32_t bitStreamSizeBytes) {
+                IBlackmagicRawJob* job = nullptr;
+                HRESULT result = self.CreateJobReadFrameEx(videoTrackIndex, frameIndex, bitStream.data, bitStreamSizeBytes, &job);
+                return std::make_tuple(result, job);
+            },
+            "Create a job to read a frame from a video track into a provided bitstream buffer.",
+            "videoTrackIndex"_a, "frameIndex"_a, "bitStream"_a, "bitStreamSizeBytes"_a
+        )
+    ;
+
+    py::class_<IBlackmagicRawClipImmersiveVideo,IUnknown,std::unique_ptr<IBlackmagicRawClipImmersiveVideo,Releaser>>(m, "IBlackmagicRawClipImmersiveVideo")
+        .def("CreateJobImmersiveReadFrame",
+            [](IBlackmagicRawClipImmersiveVideo& self, BlackmagicRawImmersiveVideoTrack videoTrack, uint64_t frameIndex) {
+                IBlackmagicRawJob* job = nullptr;
+                HRESULT result = self.CreateJobImmersiveReadFrame(videoTrack, frameIndex, &job);
+                return std::make_tuple(result, job);
+            },
+            "Create a job to read an immersive video frame.",
+            "videoTrack"_a, "frameIndex"_a
+        )
+        .def("GetImmersiveBitStreamSizeBytes",
+            [](IBlackmagicRawClipImmersiveVideo& self, BlackmagicRawImmersiveVideoTrack videoTrack, uint64_t frameIndex) {
+                uint32_t bitStreamSizeBytes = 0;
+                HRESULT result = self.GetImmersiveBitStreamSizeBytes(videoTrack, frameIndex, &bitStreamSizeBytes);
+                return std::make_tuple(result, bitStreamSizeBytes);
+            },
+            "Get the immersive bitstream size for a frame.",
+            "videoTrack"_a, "frameIndex"_a
+        )
+        .def("CreateJobImmersiveReadFrameEx",
+            [](IBlackmagicRawClipImmersiveVideo& self, BlackmagicRawImmersiveVideoTrack videoTrack, uint64_t frameIndex, Resource bitStream, uint32_t bitStreamSizeBytes) {
+                IBlackmagicRawJob* job = nullptr;
+                HRESULT result = self.CreateJobImmersiveReadFrameEx(videoTrack, frameIndex, bitStream.data, bitStreamSizeBytes, &job);
+                return std::make_tuple(result, job);
+            },
+            "Create a job to read an immersive video frame into a provided bitstream buffer.",
+            "videoTrack"_a, "frameIndex"_a, "bitStream"_a, "bitStreamSizeBytes"_a
+        )
+        .def("GetDistanceBetweenLenses",
+            [](IBlackmagicRawClipImmersiveVideo& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetDistanceBetweenLenses(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get the distance between lenses in mm."
+        )
+        .def("GetComfortDisparityAdjustment",
+            [](IBlackmagicRawClipImmersiveVideo& self) {
+                int32_t v = 0;
+                HRESULT result = self.GetComfortDisparityAdjustment(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get the comfort disparity adjustment."
+        )
+        .def("GetHorizontalFieldOfView",
+            [](IBlackmagicRawClipImmersiveVideo& self) {
+                uint32_t v = 0;
+                HRESULT result = self.GetHorizontalFieldOfView(&v);
+                return std::make_tuple(result, v);
+            },
+            "Get the horizontal field of view in degrees."
+        )
+        .def("GetImmersiveAttribute",
+            [](IBlackmagicRawClipImmersiveVideo& self, BlackmagicRawImmersiveAttribute attribute) {
+                Variant value;
+                VariantInit(&value);
+                HRESULT result = self.GetImmersiveAttribute(attribute, &value);
+                return std::make_tuple(result, value);
+            },
+            "Get an immersive video attribute.",
+            "attribute"_a
         )
     ;
 
@@ -1354,10 +1871,24 @@ PYBIND11_MODULE(_pybraw, m) {
             "fileName"_a, "frameIndex"_a, "frameCount"_a,
             "clipProcessingAttributes"_a = nullptr, "frameProcessingAttributes"_a = nullptr
         )
+        .def("CloneWithGeometry",
+            [](IBlackmagicRawClip& self, IBlackmagicRawClipGeometry* geometry) {
+                IBlackmagicRawClip* clip = nullptr;
+                HRESULT result = self.CloneWithGeometry(geometry, &clip);
+                return std::make_tuple(result, clip);
+            },
+            "Clone this clip with the specified geometry override.",
+            "geometry"_a
+        )
         DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipEx)
         DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipAudio)
         DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipProcessingAttributes)
         DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipResolutions)
+        DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipAccelerometerMotion)
+        DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipGyroscopeMotion)
+        DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipPDAFData)
+        DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipMultiVideo)
+        DEF_QUERY_INTERFACE(IBlackmagicRawClip, IBlackmagicRawClipImmersiveVideo)
     ;
 
     py::class_<IBlackmagicRawConfiguration,IUnknown,std::unique_ptr<IBlackmagicRawConfiguration,Releaser>>(m, "IBlackmagicRawConfiguration")
@@ -1423,6 +1954,22 @@ PYBIND11_MODULE(_pybraw, m) {
             &IBlackmagicRawConfiguration::SetFromDevice,
             "Set the instruction set, pipeline, context, and command queue from the device.",
             "pipelineDevice"_a
+        )
+        .def("GetVersion",
+            [](IBlackmagicRawConfiguration& self) {
+                const char* version = nullptr;
+                HRESULT result = self.GetVersion(&version);
+                return std::make_tuple(result, version);
+            },
+            "Get the SDK version string."
+        )
+        .def("GetCameraSupportVersion",
+            [](IBlackmagicRawConfiguration& self) {
+                const char* version = nullptr;
+                HRESULT result = self.GetCameraSupportVersion(&version);
+                return std::make_tuple(result, version);
+            },
+            "Get the camera support version string."
         )
     ;
 
@@ -1495,84 +2042,20 @@ PYBIND11_MODULE(_pybraw, m) {
             "Set the CPU instruction set used by the decoder.",
             "instructionSet"_a
         )
-    ;
-
-    py::class_<IBlackmagicRawConstants,IUnknown,std::unique_ptr<IBlackmagicRawConstants,Releaser>>(m, "IBlackmagicRawConstants")
-        .def("GetClipProcessingAttributeRange",
-            [](IBlackmagicRawConstants& self, const char* cameraType, BlackmagicRawClipProcessingAttribute attribute) {
-                Variant valueMin, valueMax;
-                bool isReadOnly = false;
-                VariantInit(&valueMin);
-                VariantInit(&valueMax);
-                HRESULT result = self.GetClipProcessingAttributeRange(cameraType, attribute, &valueMin, &valueMax, &isReadOnly);
-                return std::make_tuple(result, valueMin, valueMax, isReadOnly);
+        .def("GetSizeLimit",
+            [](IBlackmagicRawConfigurationEx& self) {
+                BlackmagicRawSizeLimit sizeLimit = blackmagicRawSizeLimitNone;
+                uint32_t sizeLimitWidth = 0;
+                uint32_t sizeLimitHeight = 0;
+                HRESULT result = self.GetSizeLimit(&sizeLimit, &sizeLimitWidth, &sizeLimitHeight);
+                return std::make_tuple(result, sizeLimit, sizeLimitWidth, sizeLimitHeight);
             },
-            "Get the clip processing attribute range for the specified attribute.",
-            "cameraType"_a, "attribute"_a
+            "Get the size limit for decoded output."
         )
-        .def("GetClipProcessingAttributeList",
-            [](IBlackmagicRawConstants& self, const char* cameraType, BlackmagicRawClipProcessingAttribute attribute) {
-                std::vector<Variant> array;
-                bool isReadOnly = false;
-                uint32_t arrayElementCount = 0;
-                HRESULT result = self.GetClipProcessingAttributeList(cameraType, attribute, nullptr, &arrayElementCount, &isReadOnly);
-                if(SUCCEEDED(result)) {
-                    array.resize(arrayElementCount);
-                    for(uint32_t i = 0; i < arrayElementCount; ++i) {
-                        VariantInit(&array[i]);
-                    }
-                    result = self.GetClipProcessingAttributeList(cameraType, attribute, &array[0], &arrayElementCount, &isReadOnly);
-                }
-                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
-            },
-            "Get the clip processing attribute value list for the specified attribute.",
-            "cameraType"_a, "attribute"_a
-        )
-        .def("GetFrameProcessingAttributeRange",
-            [](IBlackmagicRawConstants& self, const char* cameraType, BlackmagicRawFrameProcessingAttribute attribute) {
-                Variant valueMin, valueMax;
-                bool isReadOnly = false;
-                VariantInit(&valueMin);
-                VariantInit(&valueMax);
-                HRESULT result = self.GetFrameProcessingAttributeRange(cameraType, attribute, &valueMin, &valueMax, &isReadOnly);
-                return std::make_tuple(result, valueMin, valueMax, isReadOnly);
-            },
-            "Get the frame processing attribute range for the specified attribute.",
-            "cameraType"_a, "attribute"_a
-        )
-        .def("GetFrameProcessingAttributeList",
-            [](IBlackmagicRawConstants& self, const char* cameraType, BlackmagicRawFrameProcessingAttribute attribute) {
-                std::vector<Variant> array;
-                bool isReadOnly = false;
-                uint32_t arrayElementCount = 0;
-                HRESULT result = self.GetFrameProcessingAttributeList(cameraType, attribute, nullptr, &arrayElementCount, &isReadOnly);
-                if(SUCCEEDED(result)) {
-                    array.resize(arrayElementCount);
-                    for(uint32_t i = 0; i < arrayElementCount; ++i) {
-                        VariantInit(&array[i]);
-                    }
-                    result = self.GetFrameProcessingAttributeList(cameraType, attribute, &array[0], &arrayElementCount, &isReadOnly);
-                }
-                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
-            },
-            "Get the frame processing attribute value list for the specified attribute.",
-            "cameraType"_a, "attribute"_a
-        )
-        .def("GetISOListForAnalogGain",
-            [](IBlackmagicRawConstants& self, const char* cameraType, float analogGain, bool analogGainIsConstant) {
-                std::vector<uint32_t> array;
-                bool isReadOnly = false;
-                uint32_t arrayElementCount = 0;
-                HRESULT result = self.GetISOListForAnalogGain(cameraType, analogGain, analogGainIsConstant, nullptr, &arrayElementCount, &isReadOnly);
-                if(SUCCEEDED(result)) {
-                    array.resize(arrayElementCount);
-                    std::fill(array.begin(), array.end(), 0);
-                    result = self.GetISOListForAnalogGain(cameraType, analogGain, analogGainIsConstant, &array[0], &arrayElementCount, &isReadOnly);
-                }
-                return std::make_tuple(result, array, arrayElementCount, isReadOnly);
-            },
-            "Get the frame processing attribute value list for the specified attribute.",
-            "cameraType"_a, "analogGain"_a, "analogGainIsConstant"_a
+        .def("SetSizeLimit",
+            &IBlackmagicRawConfigurationEx::SetSizeLimit,
+            "Set the size limit for decoded output.",
+            "sizeLimit"_a, "sizeLimitWidth"_a, "sizeLimitHeight"_a
         )
     ;
 
@@ -1761,6 +2244,15 @@ PYBIND11_MODULE(_pybraw, m) {
             "Open a clip.",
             "fileName"_a
         )
+        .def("OpenClipWithGeometry",
+            [](IBlackmagicRaw& self, const char* fileName, IBlackmagicRawClipGeometry* geometry) {
+                IBlackmagicRawClip* clip = nullptr;
+                HRESULT result = self.OpenClipWithGeometry(fileName, geometry, &clip);
+                return std::make_tuple(result, clip);
+            },
+            "Open a clip with a geometry override.",
+            "fileName"_a, "geometry"_a
+        )
         .def("SetCallback",
             &IBlackmagicRaw::SetCallback,
             "Register a callback with the codec object.",
@@ -1787,7 +2279,6 @@ PYBIND11_MODULE(_pybraw, m) {
         )
         DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawConfiguration)
         DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawConfigurationEx)
-        DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawConstants)
         DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawManualDecoderFlow1)
         DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawManualDecoderFlow2)
         DEF_QUERY_INTERFACE(IBlackmagicRaw, IBlackmagicRawToneCurve)
@@ -1911,7 +2402,28 @@ PYBIND11_MODULE(_pybraw, m) {
                 HRESULT result = self.GetOpenGLInteropHelper(&interopHelper);
                 return std::make_tuple(result, interopHelper);
             },
-            "Create a helper to get the results of a processed image as an OpenGL texture."
+            "Get the OpenGL interop helper for this device."
+        )
+        .def("GetSupportedResourceFormats",
+            [](IBlackmagicRawPipelineDevice& self) {
+                uint32_t count = 0;
+                HRESULT result = self.GetSupportedResourceFormats(nullptr, &count);
+                std::vector<BlackmagicRawResourceFormat> formats(count);
+                if(SUCCEEDED(result) && count > 0) {
+                    result = self.GetSupportedResourceFormats(formats.data(), &count);
+                }
+                return std::make_tuple(result, formats);
+            },
+            "Get the supported resource formats for this device."
+        )
+        .def("GetMaximumTextureSize",
+            [](IBlackmagicRawPipelineDevice& self) {
+                uint32_t maximumWidth = 0;
+                uint32_t maximumHeight = 0;
+                HRESULT result = self.GetMaximumTextureSize(&maximumWidth, &maximumHeight);
+                return std::make_tuple(result, maximumWidth, maximumHeight);
+            },
+            "Get the maximum texture size for this device."
         )
     ;
 
@@ -1972,6 +2484,14 @@ PYBIND11_MODULE(_pybraw, m) {
             },
             "Create a pipeline device iterator from the factory.",
             "pipeline"_a, "interop"_a
+        )
+        .def("CreateClipGeometry",
+            [](IBlackmagicRawFactory& self) {
+                IBlackmagicRawClipGeometry* geometry = nullptr;
+                HRESULT result = self.CreateClipGeometry(&geometry);
+                return std::make_tuple(result, geometry);
+            },
+            "Create a clip geometry object."
         )
     ;
 }

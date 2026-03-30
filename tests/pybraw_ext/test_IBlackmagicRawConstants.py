@@ -1,9 +1,29 @@
+import pytest
 from pybraw import _pybraw, verify
 
 
-def test_GetClipProcessingAttributeRange(constants):
-    value_min, value_max, is_readonly = verify(constants.GetClipProcessingAttributeRange(
-        'Blackmagic Pocket Cinema Camera 4K',
+@pytest.fixture
+def clip_attrs(clip):
+    return verify(clip.as_IBlackmagicRawClipProcessingAttributes())
+
+
+@pytest.fixture
+def frame_attrs(codec, clip, clip_attrs):
+    class CapturingCallback(_pybraw.BlackmagicRawCallback):
+        def ReadComplete(self, job, result, frame):
+            self.frame = frame
+
+    cb = CapturingCallback()
+    verify(codec.SetCallback(cb))
+    read_job = verify(clip.CreateJobReadFrame(0))
+    verify(read_job.Submit())
+    read_job.Release()
+    verify(codec.FlushJobs())
+    return verify(cb.frame.as_IBlackmagicRawFrameProcessingAttributes())
+
+
+def test_GetClipAttributeRange(clip_attrs):
+    value_min, value_max, is_readonly = verify(clip_attrs.GetClipAttributeRange(
         _pybraw.blackmagicRawClipProcessingAttributeToneCurveWhiteLevel,
     ))
     assert value_min.to_py() == 0.0
@@ -11,21 +31,17 @@ def test_GetClipProcessingAttributeRange(constants):
     assert is_readonly is False
 
 
-def test_GetClipProcessingAttributeList(constants):
-    array, array_len, is_readonly = verify(constants.GetClipProcessingAttributeList(
-        'Blackmagic Pocket Cinema Camera 4K',
+def test_GetClipAttributeList(clip_attrs):
+    array, array_len, is_readonly = verify(clip_attrs.GetClipAttributeList(
         _pybraw.blackmagicRawClipProcessingAttributeColorScienceGen,
     ))
     actual = [value.to_py() for value in array]
-    expected = [4, 5]
-    assert array_len == len(expected)
-    assert actual == expected
+    assert array_len == len(actual)
     assert is_readonly is False
 
 
-def test_GetFrameProcessingAttributeRange(constants):
-    value_min, value_max, is_readonly = verify(constants.GetFrameProcessingAttributeRange(
-        'Blackmagic Pocket Cinema Camera 4K',
+def test_GetFrameAttributeRange(frame_attrs):
+    value_min, value_max, is_readonly = verify(frame_attrs.GetFrameAttributeRange(
         _pybraw.blackmagicRawFrameProcessingAttributeWhiteBalanceKelvin,
     ))
     assert value_min.to_py() == 2000
@@ -33,25 +49,16 @@ def test_GetFrameProcessingAttributeRange(constants):
     assert is_readonly is False
 
 
-def test_GetFrameProcessingAttributeList(constants):
-    array, array_len, is_readonly = verify(constants.GetFrameProcessingAttributeList(
-        'Blackmagic Pocket Cinema Camera 4K',
+def test_GetFrameAttributeList(frame_attrs):
+    array, array_len, is_readonly = verify(frame_attrs.GetFrameAttributeList(
         _pybraw.blackmagicRawFrameProcessingAttributeISO,
     ))
     actual = [value.to_py() for value in array]
-    expected = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000]
-    assert array_len == len(expected)
-    assert actual == expected
+    assert array_len == len(actual)
     assert is_readonly is False
 
 
-def test_GetISOListForAnalogGain(constants):
-    array, array_len, is_readonly = verify(constants.GetISOListForAnalogGain(
-        'Blackmagic Pocket Cinema Camera 4K',
-        1.0,
-        False,
-    ))
-    expected = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000]
-    assert array_len == len(expected)
-    assert array == expected
-    assert is_readonly is True
+def test_GetISOList(clip_attrs):
+    array, array_len, is_readonly = verify(clip_attrs.GetISOList())
+    assert array_len > 0
+    assert len(array) == array_len

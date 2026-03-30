@@ -32,10 +32,6 @@ def configuration(codec):
     return verify(codec.as_IBlackmagicRawConfiguration())
 
 
-@pytest.fixture
-def constants(codec):
-    return verify(codec.as_IBlackmagicRawConstants())
-
 
 @pytest.fixture
 def tone_curve(codec):

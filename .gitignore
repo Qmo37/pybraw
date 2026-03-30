@@ -18,3 +18,5 @@ __pycache__/
 .eggs/
 *.so
 /tests/data/*.braw
+BlackmagicRAW_5.1/
+.venv/

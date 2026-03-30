@@ -49,8 +49,13 @@ class PixelFormat(IntEnum):
     BGRA_U16_Packed = _pybraw.blackmagicRawResourceFormatBGRAU16
     RGB_U16_Planar = _pybraw.blackmagicRawResourceFormatRGBU16Planar
     RGB_F32_Packed = _pybraw.blackmagicRawResourceFormatRGBF32
+    RGBA_F32_Packed = _pybraw.blackmagicRawResourceFormatRGBAF32
     RGB_F32_Planar = _pybraw.blackmagicRawResourceFormatRGBF32Planar
     BGRA_F32_Packed = _pybraw.blackmagicRawResourceFormatBGRAF32
+    RGB_F16_Packed = _pybraw.blackmagicRawResourceFormatRGBF16
+    RGBA_F16_Packed = _pybraw.blackmagicRawResourceFormatRGBAF16
+    BGRA_F16_Packed = _pybraw.blackmagicRawResourceFormatBGRAF16
+    RGB_F16_Planar = _pybraw.blackmagicRawResourceFormatRGBF16Planar
 
     def channels(self):
         parts = self.name.split('_')
@@ -59,7 +64,7 @@ class PixelFormat(IntEnum):
 
     def data_type(self):
         parts = self.name.split('_')
-        assert parts[1] in {'U8', 'U16', 'F32'}
+        assert parts[1] in {'U8', 'U16', 'F32', 'F16'}
         return parts[1]
 
     def is_planar(self):
@@ -75,20 +80,8 @@ class ResolutionScale(IntEnum):
     Half = _pybraw.blackmagicRawResolutionScaleHalf
     Quarter = _pybraw.blackmagicRawResolutionScaleQuarter
     Eighth = _pybraw.blackmagicRawResolutionScaleEighth
-    Full_Flipped = _pybraw.blackmagicRawResolutionScaleFullUpsideDown
-    Half_Flipped = _pybraw.blackmagicRawResolutionScaleHalfUpsideDown
-    Quarter_Flipped = _pybraw.blackmagicRawResolutionScaleQuarterUpsideDown
-    Eighth_Flipped = _pybraw.blackmagicRawResolutionScaleEighthUpsideDown
 
     def factor(self):
-        parts = self.name.split('_')
         lookup = {'Full': 1, 'Half': 2, 'Quarter': 4, 'Eighth': 8}
-        assert parts[0] in lookup
-        return lookup[parts[0]]
-
-    def is_flipped(self):
-        parts = self.name.split('_')
-        if len(parts) == 1:
-            return False
-        assert parts[1] == 'Flipped'
-        return True
+        assert self.name in lookup
+        return lookup[self.name]

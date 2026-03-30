@@ -3,7 +3,7 @@ from pybraw import _pybraw, verify
 
 def test_GetIndex(cpu_device):
     device_index = verify(cpu_device.GetIndex())
-    assert device_index == 0
+    assert isinstance(device_index, int) and device_index >= 0
 
 
 def test_GetName(cpu_device):

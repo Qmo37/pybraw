@@ -18,4 +18,4 @@ class TestPixelFormat:
 class TestResolutionScale:
     def test_factor(self):
         assert ResolutionScale.Full.factor() == 1
-        assert ResolutionScale.Eighth_Flipped.factor() == 8
+        assert ResolutionScale.Eighth.factor() == 8
